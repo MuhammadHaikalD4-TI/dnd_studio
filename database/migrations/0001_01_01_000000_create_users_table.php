@@ -18,6 +18,10 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
+            $table->string('phone')->nullable();
+            $table->string('city')->nullable();
+            $table->date('date_of_birth')->nullable();
+            $table->tinyInteger('mischief_score')->default(0)->unsigned();
             $table->timestamps();
         });
 
