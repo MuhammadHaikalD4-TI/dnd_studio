@@ -49,18 +49,11 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'date_of_birth' => 'date'
         ];
     }
 
     // --- Relationships--- //
-
-    /**
-     * Get the Studios which this user (as an owner) owns.
-     */
-    public function studios(): HasMany
-    {
-        return $this->hasMany(Studio::class, 'user_id');
-    }
 
     /**
      * Get the Bookings which this user (as a customer) has made.
