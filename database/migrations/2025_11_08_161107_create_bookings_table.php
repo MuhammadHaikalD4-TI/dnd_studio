@@ -20,6 +20,7 @@ return new class extends Migration
             $table->dateTime('end_time')->index();
             $table->unsignedInteger('total_price')->default(0);
             $table->string('status', 15)->default(BookingStatus::PENDING->value); // Look at BookingStatus enum for possible values
+            $table->text('notes')->nullable();
             $table->timestamps();
         });
     }
