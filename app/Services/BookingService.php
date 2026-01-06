@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\Package;
 use App\Models\User;
+use Carbon\Carbon;
 
 class BookingService
 {
@@ -12,6 +14,7 @@ class BookingService
      */
     public function createBooking(array $validatedData, User $customer): Booking
     {
+        $validatedData['total_price'] = $this->calculateTotalPrice($validatedData);
         // Add the customer's ID to the data
         $validatedData['user_id'] = $customer->id;
 
@@ -46,9 +49,21 @@ class BookingService
     public function getLatestForUser(User $user, int $count = 4)
     {
         return $user->bookings()
-        ->with('package')
-        ->latest()
-        ->take($count)
-        ->get();
+            ->with('package')
+            ->latest()
+            ->take($count)
+            ->get();
+    }
+
+    private function calculateTotalPrice(array $data): int
+    {
+        $package = Package::findOrFail($data['package_id']);
+        
+        $startTime = Carbon::parse($data['start_time']);
+        $endTime = Carbon::parse($data['end_time']);
+        
+        $totalHours = $startTime->diffInHours($endTime);
+        
+        return $totalHours * $package->rental_per_hour;
     }
 }

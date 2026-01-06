@@ -6,6 +6,7 @@ use App\Http\Requests\StorePackageRequest;
 use App\Http\Requests\UpdatePackageRequest;
 use App\Models\Package;
 use App\Services\PackageService;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class PackageController extends Controller
@@ -20,7 +21,7 @@ class PackageController extends Controller
     public function index()
     {
         $packages = Package::all();
-        $authUser = auth()->user;
+        $authUser = Auth::user();
 
         return Inertia::render('Admin/Packages/Index', [
             'packages' => $packages,
@@ -46,10 +47,12 @@ class PackageController extends Controller
 
     /**
      * Display the specified resource.
-     */
+    */
     public function show(Package $package)
     {
-        //
+        return Inertia::render('Package/Show', [
+            'package' => $package,
+        ]);
     }
 
     /**

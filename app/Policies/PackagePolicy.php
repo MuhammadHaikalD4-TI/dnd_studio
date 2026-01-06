@@ -2,26 +2,26 @@
 
 namespace App\Policies;
 
-use App\Models\Studio;
+use App\Models\Package;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-class StudioPolicy
+class PackagePolicy
 {
     /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Studio $studio): bool
+    public function view(User $user, Package $package): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -29,29 +29,29 @@ class StudioPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasRole(['studio_owner']);
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Studio $studio): bool
+    public function update(User $user, Package $package): bool
     {
-        return false;
+        return $user->hasRole('studio_owner');
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Studio $studio): bool
+    public function delete(User $user, Package $package): bool
     {
-        return false;
+        return $user->hasRole('studio_owner');
     }
 
     /**
      * Determine whether the user can restore the model.
      */
-    public function restore(User $user, Studio $studio): bool
+    public function restore(User $user, Package $package): bool
     {
         return false;
     }
@@ -59,7 +59,7 @@ class StudioPolicy
     /**
      * Determine whether the user can permanently delete the model.
      */
-    public function forceDelete(User $user, Studio $studio): bool
+    public function forceDelete(User $user, Package $package): bool
     {
         return false;
     }
