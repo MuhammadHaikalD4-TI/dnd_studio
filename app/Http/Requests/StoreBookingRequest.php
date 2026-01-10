@@ -25,8 +25,30 @@ class StoreBookingRequest extends FormRequest
             'package_id' => 'required|exists:packages,id',
             'start_time' => 'required|date|after_or_equal:now',
             'end_time' => 'required|date|after:start_time',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:1000',
         ];
+    }
+
+    /**
+     * Configure the validator instance.
+     */
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            if ($this->start_time && $this->end_time) {
+                $start = \Carbon\Carbon::parse($this->start_time);
+                $end = \Carbon\Carbon::parse($this->end_time);
+                $hours = $start->diffInHours($end);
+
+                // Minimum 1 hour duration
+                if ($hours < 1) {
+                    $validator->errors()->add(
+                        'end_time',
+                        'Durasi booking minimal 1 jam.'
+                    );
+                }
+            }
+        });
     }
 
     public function messages()
