@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BookingStatus;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Booking;
 use App\Models\Package;
 use App\Services\BookingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -22,7 +25,46 @@ class BookingController extends Controller
      */
     public function index()
     {
-        //
+        Gate::authorize('viewAny', Booking::class);
+        $statuses = [BookingStatus::PENDING, BookingStatus::CONFIRMED];
+        $orderBy = [
+            [
+                'sortBy' => 'created_at',
+                'sortDirection' => 'ASC',
+            ],
+            [
+                'sortBy' => 'start_time',
+                'sortDirection' => 'ASC',
+            ]
+        ];
+
+        $bookings = $this->bookingService->getBookingByStatusForUser($statuses, $orderBy);
+        dd($bookings);
+
+        return Inertia::render('Booking/Index', [
+            'bookings' => $bookings,
+        ]);
+    }
+
+    public function history()
+    {
+        Gate::authorize('viewAny', Booking::class);
+        $statuses = [
+            BookingStatus::COMPLETED->value,
+            BookingStatus::CANCELLED->value,
+        ];
+        $orderBy = [
+            [
+                'sortBy' => 'updated_at',
+                'sortDirection' => 'DESC',
+            ],
+        ];
+
+        $bookings = $this->bookingService->getBookingByStatusForUser($statuses, $orderBy);
+
+        return Inertia::render('Booking/History', [
+            'bookings' => $bookings,
+        ]);
     }
 
     /**
@@ -30,6 +72,8 @@ class BookingController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Booking::class);
+
         $packages = Package::all();
 
         return Inertia::render('Booking/Create', [
@@ -42,13 +86,16 @@ class BookingController extends Controller
      */
     public function availableHours(Request $request)
     {
+        Gate::authorize('create', Booking::class);
+
         $packageId = $request->input('package_id');
         $date = $request->input('date');
 
         // Get all bookings for this package on this date
-        $bookings = Booking::where('package_id', $packageId)
+        $bookings = Booking::withoutGlobalScope('user')
+            ->where('package_id', $packageId)
             ->whereDate('start_time', $date)
-            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', BookingStatus::CANCELLED)
             ->get(['start_time', 'end_time']);
 
         // Generate all possible hours (e.g., 08:00 to 22:00)
@@ -124,6 +171,18 @@ class BookingController extends Controller
      */
     public function destroy(Booking $booking)
     {
-        //
+        Gate::authorize('delete', $booking);
+
+        $isPending = $booking->status === BookingStatus::PENDING;
+
+        if (!$isPending) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Pesanan tidak bisa dibatalkan!');
+        }
+
+        $booking->update(['status' => BookingStatus::CANCELLED]);
+
+        return redirect()->back()->with('success', 'Pesanan berhasil dibatalkan.');
     }
 }

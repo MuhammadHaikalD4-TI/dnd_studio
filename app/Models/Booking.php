@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Auth;
 
 class Booking extends Model
 {
@@ -26,6 +28,19 @@ class Booking extends Model
             'end_time' => 'datetime',
             'total_price' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('user', function (Builder $builder) {
+            // Assuming there's an Auth facade to get the current user
+            $user = Auth::user();
+            if ($user && $user->hasRole(['customer'])) {
+                $builder->where('user_id', $user->id);
+            } else {
+
+            }
+        });
     }
 
     // --- Relationships--- //

@@ -125,7 +125,7 @@ const getPackageImage = (name) => {
                             <StarIcon class="w-5 h-5 text-gray-400" />
                         </div>
                         <div class="text-3xl font-bold text-gray-900">
-                            {{ user.mischief_score ? 100 - user.mischief_score : 100 }}
+                            {{ user.point }}
                         </div>
                     </div>
                 </div>

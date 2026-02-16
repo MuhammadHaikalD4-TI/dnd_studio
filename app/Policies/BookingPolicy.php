@@ -13,7 +13,7 @@ class BookingPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasRole(['customer']);
     }
 
     /**
@@ -21,7 +21,7 @@ class BookingPolicy
      */
     public function view(User $user, Booking $booking): bool
     {
-        return $user->hasRole(['customer', 'studio_owner']);
+        return $user->hasRole(['studio_owner']) || ($user->hasRole(['customer']) && $booking->user_id === $user->id);
     }
 
     /**
@@ -29,7 +29,7 @@ class BookingPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return $user->hasRole('customer');
     }
 
     /**
@@ -37,7 +37,7 @@ class BookingPolicy
      */
     public function update(User $user, Booking $booking): bool
     {
-        return $user->hasRole('studio_owner') && $booking->studio->user_id === $user->id;
+        return $user->hasRole('studio_owner') || $booking->user_id === $user->id;
     }
 
     /**
@@ -45,7 +45,7 @@ class BookingPolicy
      */
     public function delete(User $user, Booking $booking): bool
     {
-        return $user->hasRole('studio_owner') && $booking->user->user_id === $user->id;
+        return $user->hasRole('studio_owner') || $booking->user_id === $user->id;
     }
 
     /**

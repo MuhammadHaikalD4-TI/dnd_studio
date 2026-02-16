@@ -7,6 +7,8 @@ use App\Models\Booking;
 use App\Models\Package;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 class BookingService
 {
@@ -42,7 +44,8 @@ class BookingService
      */
     private function checkAvailability(int $packageId, string $startTime, string $endTime): void
     {
-        $conflictingBooking = Booking::where('package_id', $packageId)
+        $conflictingBooking = Booking::withoutGlobalScope('user')
+            ->where('package_id', $packageId)
             ->whereIn('status', [BookingStatus::PENDING, BookingStatus::CONFIRMED])
             ->where(function ($query) use ($startTime, $endTime) {
                 // Check for any overlap
@@ -103,5 +106,19 @@ class BookingService
         $totalHours = $startTime->diffInHours($endTime);
 
         return $totalHours * $package->rental_per_hour;
+    }
+
+    public function getBookingByStatusForUser(array $statuses, array $orderBy): LengthAwarePaginator
+    {
+        $bookings = Booking::with(['package'])
+            ->whereIn('status', $statuses)
+            ->when($orderBy, function (Builder $query, array $orderBy) {
+                foreach ($orderBy as $ops) {
+                    $query->orderBy($ops["sortBy"], $ops["sortDirection"]);
+                }
+            })
+            ->paginate(5);
+
+        return $bookings;
     }
 }

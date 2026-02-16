@@ -20,6 +20,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('/bookings', BookingController::class);
     Route::get('/bookings-available-hours', [BookingController::class, 'availableHours'])->name('bookings.available-hours');
+    Route::get('/bookings-history', [BookingController::class, 'history'])->name('bookings.history');
 
     Route::get('/packages/{package}', [PackageController::class, 'show'])->name('packages.show');
 });
